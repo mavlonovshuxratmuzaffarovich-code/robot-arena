@@ -1,0 +1,10 @@
+services:
+  arena:
+    build: .
+    ports: ["8000:8000"]
+    environment:
+      ARENA_LAN_IP: ${ARENA_LAN_IP:-}
+    volumes:
+      - arena-data:/app/backend/data
+volumes:
+  arena-data:
