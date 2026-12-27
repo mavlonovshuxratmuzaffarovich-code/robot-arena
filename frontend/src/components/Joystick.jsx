@@ -1,7 +1,6 @@
 import { useRef } from 'react';
 
 const DEAD = 0.18;
-const dead = (v) => (Math.abs(v) < DEAD ? 0 : (v - Math.sign(v) * DEAD) / (1 - DEAD));
 
 export default function Joystick({ team, onChange, nitroLabel }) {
   const knob = useRef(null);
@@ -17,7 +16,8 @@ export default function Joystick({ team, onChange, nitroLabel }) {
     const length = Math.hypot(x, y);
     if (length > 1) { x /= length; y /= length; }
     knob.current.style.transform = `translate(${x * radius * 0.55}px, ${y * radius * 0.55}px)`;
-    push({ t: -dead(y), s: dead(x) });
+    const k = length < DEAD ? 0 : (Math.min(1, length) - DEAD) / (1 - DEAD) / Math.min(1, length);
+    push({ t: -y * k, s: x * k });
   };
   const release = (e) => {
     if (e.pointerId !== pointer.current) return;

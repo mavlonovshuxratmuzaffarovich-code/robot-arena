@@ -40,6 +40,7 @@ export function createCamera() {
 
   return {
     camera,
+    azimuth: () => (az * Math.PI) / 180,
     next() { view = (view + 1) % VIEWS.length; return VIEWS[view]; },
     update(dt, shake) {
       const k = 1 - Math.exp(-4 * dt);

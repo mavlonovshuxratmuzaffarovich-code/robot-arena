@@ -74,7 +74,7 @@ export function createSession({ canvas, overlay, stage, translate, onHud, onOver
     previous = now;
     if (!paused) {
       for (accumulator += dt; accumulator >= STEP; accumulator -= STEP) {
-        if (state.status === 'playing' || state.status === 'countdown') input.apply(state);
+        if (state.status === 'playing' || state.status === 'countdown') input.apply(state, scene.azimuth());
         game.update(STEP);
       }
       effects.update(dt);

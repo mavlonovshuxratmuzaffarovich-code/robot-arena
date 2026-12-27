@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createGame } from '../src/game/engine/index.js';
 import { STEP } from '../src/game/config.js';
+import { steer } from '../src/game/input.js';
 
 const run = (game, seconds) => { for (let i = 0; i < seconds / STEP; i++) game.update(STEP); };
 const play = () => { const g = createGame(); g.start(); run(g, 3.05); return g; };
@@ -103,5 +104,30 @@ test('матчи с ботом проходят без ошибок', () => {
     }
     // в отдельном матче лёгкий бот может и не забить
     assert.ok(scored > 0, `бот ${level} ничего не забил`);
+  }
+});
+
+test('джойстик: робот едет туда, куда отклонён стик, при любом начальном угле', () => {
+  for (const [x, y] of [[1, 0], [-1, 0], [0, 1], [0, -1], [0.7, 0.7], [-0.7, -0.7]]) {
+    for (const azimuth of [0, Math.PI / 4]) {
+      for (let a = -3; a <= 3; a += 0.5) {
+        const g = play();
+        g.state.balls.forEach((b) => { b.alive = false; });
+        // старт у противоположного борта, чтобы хватило места
+        const dx = x * Math.cos(azimuth) - y * Math.sin(azimuth);
+        const dy = -x * Math.sin(azimuth) - y * Math.cos(azimuth);
+        const robot = Object.assign(g.state.robots[0], { x: 500 - dx * 250, y: 500 - dy * 250, a });
+        Object.assign(g.state.robots[1], { x: 500 + dy * 380, y: 500 - dx * 380 });
+        for (let i = 0; i < 1.3 / STEP; i++) {
+          Object.assign(robot.in, steer(robot, x, y, azimuth));
+          g.update(STEP);
+        }
+        // перевод скорости обратно в координаты экрана
+        const right = robot.vx * Math.cos(azimuth) - robot.vy * Math.sin(azimuth);
+        const up = -robot.vx * Math.sin(azimuth) - robot.vy * Math.cos(azimuth);
+        const speed = Math.hypot(right, up);
+        assert.ok(speed > 100 && (right * x + up * y) / (speed * Math.hypot(x, y)) > 0.95, `стик ${x},${y}, угол ${a}`);
+      }
+    }
   }
 });

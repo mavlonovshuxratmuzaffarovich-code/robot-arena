@@ -80,6 +80,7 @@ export function createScene(canvas) {
   return {
     balls,
     nextView: () => view.next(),
+    azimuth: () => view.azimuth(),
     clearTrails() { trailCtx.clearRect(0, 0, 1000, 1000); trailDirty = true; lastTrail = [null, null]; },
     resize(w, h, ratio) {
       width = w;
